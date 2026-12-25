@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+    <!-- ระบุภาษาไทย เพื่อให้เบราว์เซอร์และโปรแกรมอ่านหน้าจอรู้ภาษาหลัก -->
+<html lang="th">
+    <!-- เริ่มส่วนข้อมูลตั้งค่าและสไตล์ (ไม่ใช่เนื้อหาที่แสดง) -->
+<head>
+    <!-- กำหนด UTF-8 เพื่อรองรับภาษาไทย -->
+  <meta charset="UTF-8" />
+    <!-- ทำให้ความกว้างหน้าเว็บสอดคล้องกับจอมือถือ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ชื่อแท็บบนเบราว์เซอร์ -->
+  <title>ZONE 3 TEAM PERFORMANCE | V5</title>
+  <!-- CSS: ความสวยงาม สี การจัดวาง และ Responsive Layout -->
+    <!-- เริ่มส่วน CSS ที่กำหนดหน้าตาและสี -->
+  <style>
+    /* กำหนดตัวแปรสีส่วนกลางและฟอนต์: แก้สีที่นี่เพื่อเปลี่ยนธีมทั้งหน้า */
+    :root {
+      color-scheme: dark;
+      --bg: #071322; --panel: #11243b; --line: #315575;
+      --text: #eef8ff; --muted: #a6bfd5; --cyan: #00e5dc;
+      --lime: #a9f451; --pink: #ff6f9f; --purple: #b59cff;
+      --yellow: #ffd36a;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    /* ตั้งค่าพื้นหลังไล่สี ขอบหน้า และสีตัวอักษร */
+    body { margin: 0; padding: 18px; color: var(--text); background: radial-gradient(ellipse at top,#173654,var(--bg) 65%); }
+    /* จำกัดความกว้างของ Dashboard เพื่อให้อ่านง่ายบนจอใหญ่ */
+    .shell { max-width: 1800px; margin: auto; }
+    /* จัดชื่อ Dashboard กับปุ่ม Import ให้อยู่คนละด้านและตัดบรรทัดเมื่อจอแคบ */
+    .titlebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    /* ขนาดชื่อเรื่องปรับตามความกว้างหน้าจอ พร้อมเอฟเฟกต์เรืองแสง */
+    h1 { margin: 0; font-size: clamp(23px,3vw,36px); letter-spacing: 1px; text-shadow: 0 0 20px #00e5dc77; }
+    /* เน้นคำว่า ZONE 3 ด้วยสีฟ้า */
+    h1 span { color: var(--cyan); }
+    /* กำหนดรูปแบบหัวข้อของแต่ละการ์ด */
+    h2 { font-size: 17px; margin: 0 0 12px; }
+    /* รูปแบบข้อความอธิบายและข้อความรอง */
+    .muted, .help { color: var(--muted); font-size: 13px; }
+    /* สร้างการ์ดสีเข้ม ขอบมน และขอบเรืองแสงเล็กน้อย */
+    .panel { min-width: 0; background: linear-gradient(145deg,#152e49,#0d1d33); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: inset 0 1px #6fb8e522,0 0 16px #00b8ff14; }
+    /* วางการ์ดเป็นตารางหลัก 3 คอลัมน์ */
+    .layout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    /* ทำให้การ์ดตัวกรองด้านบนกินพื้นที่ครบทั้ง 3 คอลัมน์ */
+    .full { grid-column: 1 / -1; }
+    /* แบ่งตัวกรองแถวบนเป็น 3 ช่องเท่ากัน */
+    .filters-top { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    /* แบ่งตัวกรองแถวล่างเป็น Office 1 ส่วน และ WFS 2 ส่วน */
+    .filters-bottom { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 12px; }
+    /* จัดป้ายชื่อและช่องเลือกให้เรียงจากบนลงล่าง */
+    .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
+    /* ตั้งค่ารูปลักษณ์พื้นฐานของช่องกรอกและปุ่ม */
+    input,select,button { font: inherit; border: 1px solid #4b718d; background: #203b58; color: white; border-radius: 9px; padding: 9px; min-width: 0; }
+    /* ให้ dropdown และช่องวันที่/เดือนกว้างเต็มพื้นที่ */
+    select, input[type=date], input[type=month] { width: 100%; }
+    .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+    .range-sep { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hidden { display: none !important; }
+    .chart-title .buttons { flex-wrap: nowrap; }
+    .chart-title .buttons button { white-space: nowrap; }
+    /* แสดงตัวชี้เมาส์รูปมือเมื่อวางบนปุ่ม */
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    button.active, .upload { background: var(--cyan); border-color: var(--cyan); color: #052532; font-weight: 800; }
+    /* เรียงปุ่มหลายปุ่มในแนวนอน */
+    .buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+    /* แบ่งความกว้างปุ่มในกลุ่มให้ใกล้เคียงกัน */
+    .buttons button { flex: 1; }
+    /* รูปแบบสำรองสำหรับจัดวันที่ในแนวนอน */
+    .date-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    /* จัดกล่อง KPI 5 กล่องในแถวเดียวบนจอใหญ่ */
+    .stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+    /* กำหนดพื้นหลังและขอบของกล่อง KPI */
+    .stat { background: #203b57; border: 1px solid #3a607e; border-radius: 12px; padding: 12px; }
+    /* กำหนดตัวเลข KPI ให้เด่นและปรับขนาดตามหน้าจอ */
+    .stat .value { font-size: clamp(19px,2vw,28px); font-weight: 800; margin-top: 6px; color: var(--cyan); }
+    .stat:nth-child(2) .value { color: var(--lime); }
+    .stat:nth-child(3) .value { color: var(--pink); }
+    .stat:nth-child(4) .value { color: var(--purple); }
+    .stat:nth-child(5) .value { color: var(--yellow); }
+    /* จัดวงโดนัทและตัวเลขคำอธิบายให้อยู่กึ่งกลาง */
+    .rings { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    /* กำหนดกรอบของโดนัท 2 ชั้น */
+    .double-ring { width: 194px; height: 194px; position: relative; flex: 0 0 auto; }
+    /* ทำวงกลมและวางชั้นซ้อนกัน */
+    .ring-outer, .ring-inner { position: absolute; border-radius: 50%; display: grid; place-items: center; }
+    /* วงนอก MA: สีฟ้าคือ On และสีเทาคือ Off */
+    .ring-outer { inset: 0; background: conic-gradient(var(--cyan) 0 var(--ma),#52677f var(--ma) 100%); }
+    /* วงใน Install: สีเขียวคือ On และสีเทาคือ Off */
+    .ring-inner { inset: 27px; background: conic-gradient(var(--lime) 0 var(--install),#52677f var(--install) 100%); border: 6px solid #122840; }
+    /* สร้างวงกลมตรงกลางเพื่อวางข้อความ MA / Install */
+    .ring-inner::after { content: 'MA / Install'; position: absolute; inset: 27px; display: grid; place-items: center; border-radius: 50%; background: #10243a; color: white; font-size: 12px; text-align: center; }
+    /* สร้างโดนัท Success/Reject ด้วย conic-gradient */
+    .single-ring { width: 180px; height: 180px; flex: 0 0 auto; border-radius: 50%; background: conic-gradient(var(--cyan) 0 var(--pct),var(--pink) var(--pct) 100%); display: grid; place-items: center; }
+    /* สร้างรูตรงกลางโดนัทและจัดข้อความให้อยู่กลางวง */
+    .single-ring .hole { width: 122px; height: 122px; background: #11253d; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    /* ทำตัวเลขเปอร์เซ็นต์ตรงกลางให้ใหญ่ */
+    .hole strong { color: var(--cyan); font-size: 30px; }
+    /* จัดรูปแบบตัวเลขและคำอธิบายข้างโดนัท */
+    .legend { font-size: 13px; line-height: 1.9; }
+    /* เน้นตัวเลขในคำอธิบาย */
+    .legend b { font-size: 16px; }
+    /* คลาสสีสำหรับตัวเลข/คำอธิบายแต่ละประเภท */
+    .cyan { color: var(--cyan); } .lime { color: var(--lime); } .pink { color: var(--pink); }
+    /* เส้นคั่นระหว่างข้อมูล MA และ Install */
+    .divider { border-top: 1px solid #38516b; margin: 9px 0; }
+    /* พื้นที่วาดกราฟแท่งและกราฟเส้นด้วย JavaScript */
+    canvas { display: block; width: 100%; height: 290px; }
+    /* จัดหัวข้อและปุ่มเปลี่ยนช่วงเวลาของกราฟ */
+    .chart-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    /* ทำปุ่มในหัวข้อกราฟให้กะทัดรัด */
+    .chart-title .buttons button { padding: 5px 7px; font-size: 12px; }
+    /* จัดคำอธิบายสีของกราฟ */
+    .key { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; margin: 6px 0; }
+    /* เติมสัญลักษณ์จุดหน้าคำอธิบายกราฟ */
+    .key span::before { content: '● '; }
+    /* แสดงสถานะการนำเข้าไฟล์หรือข้อความข้อผิดพลาด */
+    #notice { color: var(--yellow); min-height: 25px; padding: 5px 0; }
+    /* ระยะห่างและความสูงบรรทัดของคำแนะนำด้านล่าง */
+    .footer { margin: 14px 0; line-height: 1.7; }
+    /* หน้าจอกลาง: ลดกริดหลักเป็น 2 คอลัมน์และ KPI เป็น 3 คอลัมน์ */
+    @media(max-width:1050px) { .layout { grid-template-columns: repeat(2,minmax(0,1fr)); } .full { grid-column: 1/-1; } .stats { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+    /* หน้าจอมือถือ: แสดงกริดและตัวกรองคอลัมน์เดียว */
+    @media(max-width:650px) { body { padding: 9px; } .layout,.filters-top,.filters-bottom { grid-template-columns: 1fr; } .full { grid-column: auto; } .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  </style>
+</head>
+    <!-- เริ่มเนื้อหาที่แสดงบนหน้าเว็บ -->
+<body>
+    <!-- กรอบหลักของ Dashboard -->
+  <main class="shell">
+    <!-- แถบชื่อรายงานและปุ่ม Import CSV -->
+    <header class="titlebar">
+      <div><h1><span>ZONE 3</span> TEAM PERFORMANCE</h1><div class="muted">MA / Install | Daily • Weekly • Monthly | CSV Analytics</div></div>
+      <label class="upload" style="padding:12px;border-radius:10px;cursor:pointer">📂 Import example.csv <input type="file" id="csvFile" accept=".csv,text/csv" hidden /></label>
+    </header>
+    <!-- พื้นที่ข้อความแจ้งสถานะการอ่าน CSV -->
+    <div id="notice" role="status">กรุณานำเข้าไฟล์ CSV เพื่อแสดงผลจริง (ไม่มีการสร้างข้อมูลสมมติ)</div>
+
+    <!-- เริ่มกริดหลัก 3 คอลัมน์ -->
+    <div class="layout">
+      <!-- ROW 1: FILTERS + KPI SUMMARY -->
+    <!-- แถวที่ 1: การ์ดตัวกรองและ KPI เต็มความกว้าง -->
+      <section class="panel full" aria-label="ตัวกรองและ KPI">
+    <!-- ตัวกรองแถวบน: Period / Team Type / Team Status -->
+        <div class="filters-top">
+          <div class="field"><span>ช่วงเวลา / Period</span><div class="buttons" id="periodButtons"><button data-period="daily" class="active">รายวัน</button><button data-period="weekly">รายสัปดาห์</button><button data-period="monthly">รายเดือน</button></div><input id="selectedDate" type="date" aria-label="วันที่อ้างอิง" />
+            <div id="weekRangeBox" class="range-row hidden">
+              <input id="weekStartDate" type="date" aria-label="วันที่เริ่มต้นสัปดาห์" title="วันที่เริ่มต้น" />
+              <span class="range-sep">ถึง</span>
+              <input id="weekEndDate" type="date" aria-label="วันที่สิ้นสุดสัปดาห์" title="วันที่สิ้นสุด" />
+            </div>
+            <div id="monthBox" class="hidden">
+              <input id="selectedMonth" type="month" aria-label="เลือกเดือนในปฏิทิน" />
+            </div>
+            <span id="periodMeta" class="help" style="font-weight:400;"></span></div>
+          <label class="field">Team Type<select id="teamType"><option value="">MA + Install</option><option value="MA">MA</option><option value="Install">Install</option></select></label>
+          <label class="field">Team Status<select id="teamStatus"><option value="">On + Off</option><option>On</option><option>Off</option></select></label>
+        </div>
+    <!-- ตัวกรองแถวล่าง: Office / WFS NAME -->
+        <div class="filters-bottom">
+          <label class="field">Office<select id="office"><option value="">ทุกสำนักงาน</option><option>สาทร</option><option>วัฒนา</option><option>วังทองหลาง</option></select></label>
+          <label class="field">WFS NAME<select id="wfs"><option value="">ทุก WFS NAME</option></select></label>
+        </div>
+    <!-- กล่องตัวเลข KPI 5 รายการ -->
+        <div class="stats">
+          <div class="stat"><div class="muted">ทีมทั้งหมด (MA / Install)</div><div class="value" id="allTeams">—</div><div class="help" id="allTeamsDetail">—</div></div>
+          <div class="stat"><div class="muted">ทีม On / Off</div><div class="value" id="onOff">—</div><div class="help" id="onOffDetail">—</div></div>
+          <div class="stat"><div class="muted">Job Success / Reject</div><div class="value" id="jobs">—</div><div class="help" id="jobDetail">—</div></div>
+          <div class="stat"><div class="muted">MA Success / On-team-day</div><div class="value" id="maAvg">—</div><div class="help">Target ≥ 6 งาน / ทีม / วัน</div></div>
+          <div class="stat"><div class="muted">Install Success / On-team-day</div><div class="value" id="installAvg">—</div><div class="help">Target ≥ 3.5 งาน / ทีม / วัน</div></div>
+        </div>
+      </section>
+
+      <!-- ROW 2: THREE DONUT CARDS -->
+    <!-- แถวที่ 2 ช่องซ้าย: โดนัทสถานะทีมสองชั้น -->
+      <section class="panel"><h2>TEAM ON / OFF | MA + Install</h2><div class="rings"><div class="double-ring" id="teamDonut"><div class="ring-outer"><div class="ring-inner"></div></div></div><div class="legend" id="teamLegend">—</div></div><p class="help">วงนอก MA (สีฟ้า) | วงใน Install (สีเขียว) | สีเทา = Off</p></section>
+    <!-- แถวที่ 2 ช่องกลาง: โดนัทงาน MA -->
+      <section class="panel"><h2>MA | SUCCESS / REJECT</h2><div class="rings" id="maDonut"></div></section>
+    <!-- แถวที่ 2 ช่องขวา: โดนัทงาน Install -->
+      <section class="panel"><h2>INSTALL | SUCCESS / REJECT</h2><div class="rings" id="installDonut"></div></section>
+
+      <!-- ROW 3: MA CHART, INSTALL CHART, TWO-SERIES TREND -->
+    <!-- แถวที่ 3 ช่องซ้าย: กราฟ WFS ของ MA -->
+      <section class="panel"><h2>MA | WFS PERFORMANCE</h2><div class="key"><span class="cyan">Success</span><span class="pink">Reject</span><span style="color:var(--purple)">Avg KPI</span><span style="color:var(--yellow)">Target 6</span></div><canvas id="maChart" role="img" aria-label="กราฟ MA ราย WFS"></canvas><p class="help">KPI = Success ÷ จำนวน On-team-days</p></section>
+    <!-- แถวที่ 3 ช่องกลาง: กราฟ WFS ของ Install -->
+      <section class="panel"><h2>INSTALL | WFS PERFORMANCE</h2><div class="key"><span class="cyan">Success</span><span class="pink">Reject</span><span style="color:var(--purple)">Avg KPI</span><span style="color:var(--yellow)">Target 3.5</span></div><canvas id="installChart" role="img" aria-label="กราฟ Install ราย WFS"></canvas><p class="help">แสดงสูงสุด 8 WFS ต่อกราฟ เรียงตาม Success</p></section>
+    <!-- แถวที่ 3 ช่องขวา: กราฟแนวโน้มและพยากรณ์ -->
+      <section class="panel"><div class="chart-title"><h2>SUCCESS TREND & FORECAST</h2><div class="buttons" id="trendButtons"><button data-trend="daily" class="active">วัน</button><button data-trend="weekly">สัปดาห์</button><button data-trend="monthly">เดือน</button></div></div><div class="key"><span class="cyan">MA</span><span class="lime">Install</span><span style="color:var(--yellow)">เส้นประ = Forecast</span></div><canvas id="trendChart" role="img" aria-label="แนวโน้ม Success สองประเภททีม พร้อมพยากรณ์"></canvas><p class="help" id="forecastNote">พยากรณ์ 3 ช่วงถัดไปด้วย Linear Regression เมื่อมีข้อมูล ≥ 3 ช่วง</p></section>
+    </div>
+    <!-- คำแนะนำการใช้ไฟล์ CSV และการทำงานในเบราว์เซอร์ -->
+    <p class="footer help">วิธีใช้: บันทึกไฟล์นี้เป็น <b>dashboard_v5.html</b> แล้วเปิดในเบราว์เซอร์ เลือก CSV UTF-8 ที่มี Date, Office, TeamType, WFS NAME, Team status, Success, Reject (SOA Code ไม่บังคับ) | ข้อมูลประมวลผลภายในเบราว์เซอร์ ไม่อัปโหลดไปเซิร์ฟเวอร์ | Visual in this file was generated with Microsoft Copilot. (ภาพ mockup แยกต่างหาก)</p>
+  </main>
+  <!-- JavaScript: ประมวลผล CSV และแสดง KPI -->
+    <!-- เริ่ม JavaScript สำหรับนำเข้าข้อมูล คำนวณ KPI และวาดกราฟ -->
+  <script>
+    // เปิดโหมด strict เพื่อลดข้อผิดพลาดจากการใช้ตัวแปรผิด
+    'use strict';
+
+    // ------------------------------------------------------------
+    // 1. APPLICATION STATE AND DOM HELPERS
+    // ------------------------------------------------------------
+    // ฟังก์ชันย่อ: $(id) ใช้ค้นหาองค์ประกอบ HTML ด้วย id
+    const $ = (id) => document.getElementById(id);
+    // ฟังก์ชันจัดรูปแบบตัวเลขให้มี comma และทศนิยมตามที่กำหนด
+    const format = (value, decimals = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: decimals });
+    // เก็บข้อมูลที่โหลดและสถานะช่วงเวลาของหน้าจอ
+    const state = { rows: [], period: 'daily', trend: 'daily' };
+    // ตั้งค่าเป้าหมาย KPI: MA=6 และ Install=3.5 งานต่อทีมต่อวัน
+    const TARGET = { MA: 6, Install: 3.5 };
+
+    // Handle quoted commas, escaped quotes, CRLF and UTF-8 BOM.
+    // เริ่มตัวอ่าน CSV รองรับ comma ในข้อความที่ครอบด้วยเครื่องหมายคำพูด
+    function parseCSV(text) {
+    // เตรียมรายการแถว เซลล์ปัจจุบัน และสถานะอยู่ในเครื่องหมายคำพูดหรือไม่
+      const result = []; let row = []; let cell = ''; let quoted = false;
+    // ลบ BOM ที่อาจติดมากับไฟล์ UTF-8
+      text = text.replace(/^\uFEFF/, '');
+    // วนอ่านอักขระของไฟล์ทีละตัว
+      for (let i = 0; i < text.length; i++) {
+    // อ่านอักขระตำแหน่งปัจจุบัน
+        const c = text[i];
+    // ตรวจสอบอักขระพิเศษ เช่น quote, comma หรือขึ้นบรรทัดใหม่
+        if (c === '"') {
+    // ถ้า quote สองตัวติดกันภายในข้อความ ให้ตีความเป็น quote หนึ่งตัว
+          if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+    // สลับสถานะการอยู่ภายในข้อความที่ครอบด้วย quote
+          else quoted = !quoted;
+    // comma ที่อยู่นอก quote หมายถึงจบหนึ่งคอลัมน์
+        } else if (c === ',' && !quoted) { row.push(cell); cell = ''; }
+    // เมื่อพบบรรทัดใหม่ที่อยู่นอก quote ให้ปิดแถว CSV
+        else if ((c === '\r' || c === '\n') && !quoted) {
+    // ตรวจสอบอักขระพิเศษ เช่น quote, comma หรือขึ้นบรรทัดใหม่
+          if (c === '\r' && text[i + 1] === '\n') i++;
+    // เก็บเซลล์สุดท้าย และเพิ่มแถวถ้าไม่ใช่แถวว่าง
+          row.push(cell); if (row.some(x => x.trim())) result.push(row);
+    // รีเซ็ตตัวแปรเพื่อเริ่มอ่านแถวใหม่
+          row = []; cell = '';
+        } else { cell += c; }
+      }
+    // แจ้งข้อผิดพลาดถ้ามี quote เปิดค้างไว้
+      if (quoted) throw new Error('เครื่องหมายอัญประกาศใน CSV ไม่ครบคู่');
+    // เก็บเซลล์สุดท้าย และเพิ่มแถวถ้าไม่ใช่แถวว่าง
+      row.push(cell); if (row.some(x => x.trim())) result.push(row);
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return result;
+    }
+
+    // ปรับชื่อคอลัมน์ให้เป็นตัวพิมพ์เล็กและตัดช่องว่างเกิน
+    const clean = (x) => String(x ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    // รายชื่อหัวคอลัมน์ที่ระบบยอมรับ สามารถเพิ่มชื่อทางเลือกได้ที่นี่
+    const aliases = {
+      date: ['date', 'วันที่'], office: ['office', 'สำนักงาน'],
+      type: ['teamtype', 'team type', 'teamty', 'type', 'ประเภททีม'],
+      wfs: ['wfs name', 'wfs_name', 'wfsname', 'wfs'],
+      status: ['team status', 'teamstatus', 'status', 'สถานะทีม'],
+      soa: ['soa code', 'soacode'],
+      success: ['success', 'succes', 'total success', 'job success'],
+      reject: ['reject', 'rejec', 'total reject', 'job reject']
+    };
+    // แปลงวันที่ CSV เป็นรูปแบบ YYYY-MM-DD
+    function parseDate(value) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const s = String(value ?? '').trim();
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if (m) return validDate(+m[1], +m[2], +m[3]);
+      m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if (m) return validDate(+m[3], +m[1], +m[2]); // US MM/DD/YYYY as in screenshot
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return '';
+    }
+    // ตรวจสอบวัน เดือน ปี ว่าเป็นวันที่มีอยู่จริง
+    function validDate(y, m, d) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const t = new Date(Date.UTC(y, m - 1, d));
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d
+        ? `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}` : '';
+    }
+    // แปลงค่าจำนวนงานเป็นตัวเลขและป้องกันค่าติดลบ/ไม่ใช่ตัวเลข
+    function numberOrZero(value) {
+      // แปลงค่าจำนวนงานเป็นตัวเลข รองรับค่าว่างและสูตรเสีย (#REF!, #N/A, #VALUE!, #DIV/0!) โดยไม่ทำให้ระบบล่ม
+      const s = String(value ?? '').replace(/,/g, '').trim();
+      if (!s || /^#(REF|VALUE|NAME|N\/A|DIV\/0|NUM)!?$/i.test(s)) return 0;
+      const n = Number(s);
+      if (!Number.isFinite(n) || n < 0) return 0;
+      return n;
+    }
+
+    // จับคู่หัวตาราง CSV (รองรับทั้งแบบ 1 แถวปกติ และแบบ 2 แถวซ้อนจาก Excel ต้นฉบับ เช่น Row 4 + Row 5)
+    function normalizeData(matrix) {
+      let header = -1, columns = {};
+      for (let i = 0; i < Math.min(matrix.length, 25); i++) {
+        const names = matrix[i].map(clean);
+        const found = {};
+
+        // ตรวจหาในแถวปัจจุบันก่อน
+        for (const [field, options] of Object.entries(aliases)) {
+          const matches = names.flatMap((v, j) => options.includes(v) ? [j] : []);
+          if (matches.length) found[field] = matches[matches.length - 1]; // เลือกคอลัมน์ขวาสุด (TOTAL Success/Reject)
+        }
+
+        // หากยังไม่ครบ 6 คอลัมน์หลัก ให้ลองรวมหัวตารางกับแถวถัดไป (รองรับ Merged 2-Row Header ของ Excel)
+        if (!['date','type','wfs','status','success','reject'].every(k => found[k] !== undefined) && i + 1 < matrix.length) {
+          const nextNames = matrix[i + 1].map(clean);
+          for (const [field, options] of Object.entries(aliases)) {
+            if (found[field] === undefined) {
+              const matches = nextNames.flatMap((v, j) => options.includes(v) ? [j] : []);
+              if (matches.length) found[field] = matches[matches.length - 1];
+            }
+          }
+          if (['date','type','wfs','status','success','reject'].every(k => found[k] !== undefined)) {
+            header = i + 1;
+            columns = found;
+            break;
+          }
+        }
+
+        if (['date','type','wfs','status','success','reject'].every(k => found[k] !== undefined)) {
+          header = i;
+          columns = found;
+          break;
+        }
+      }
+
+      if (header < 0) {
+        throw new Error('ไม่พบหัวตาราง Date, TeamType, WFS NAME, Team status, Success, Reject ใน 25 แถวแรก');
+      }
+
+      const data = [], warnings = [];
+      for (let i = header + 1; i < matrix.length; i++) {
+        const cells = matrix[i];
+        // ข้ามแถวว่างทันที (ช่วยลดภาระการประมวลผลเมื่อ Excel export แถวว่างท้ายไฟล์ติดมา)
+        if (!cells.some(x => String(x ?? '').trim())) continue;
+
+        const get = (field) => columns[field] === undefined ? '' : cells[columns[field]];
+        const date = parseDate(get('date'));
+        if (!date) { warnings.push(i + 1); continue; }
+
+        const typeText = clean(get('type'));
+        const type = typeText === 'ma' ? 'MA' : typeText === 'install' ? 'Install' : '';
+        const statusText = clean(get('status'));
+        if (!type || !['on','off'].includes(statusText)) { warnings.push(i + 1); continue; }
+
+        const wfs = String(get('wfs') ?? '').trim();
+        if (!wfs) { warnings.push(i + 1); continue; }
+
+        data.push({
+          date,
+          type,
+          status: statusText === 'on' ? 'On' : 'Off',
+          office: String(get('office') ?? '').trim(),
+          wfs,
+          soa: String(get('soa') ?? '').trim(),
+          success: numberOrZero(get('success')),
+          reject: numberOrZero(get('reject')),
+          order: i
+        });
+      }
+
+      if (!data.length) throw new Error('ไม่พบรายการข้อมูลที่ใช้คำนวณได้');
+      return { data, skipped: warnings.length };
+    }
+
+    // ------------------------------------------------------------
+    // 2. FILTERS, UNIQUE TEAM LOGIC AND KPI CALCULATIONS
+    // ------------------------------------------------------------
+    // คำนวณวันจันทร์ของสัปดาห์ เพื่อจัดกลุ่มรายสัปดาห์
+    function weekStart(iso) {
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const d = new Date(iso + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return d.toISOString().slice(0, 10);
+    }
+    // เลือกคีย์ช่วงเวลา: วัน / วันจันทร์ของสัปดาห์ / เดือน
+    function bucket(date, period) {
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return period === 'monthly' ? date.slice(0,7) : period === 'weekly' ? weekStart(date) : date;
+    }
+    // กรองข้อมูลตามประเภททีม สำนักงาน และ WFS โดยยังไม่ตัดช่วงเวลา
+    function filteredHistory() {
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return state.rows.filter(r =>
+        (!$('teamType').value || r.type === $('teamType').value) &&
+        (!$('office').value || r.office === $('office').value) &&
+        (!$('wfs').value || r.wfs === $('wfs').value));
+    }
+    // WFS is the unique team identifier within each team type.
+    // For a week/month, the latest recorded status of that WFS is used.
+    // ตัด WFS ซ้ำในช่วงเวลาที่เลือก และใช้สถานะล่าสุดของทีม
+    function teamSnapshot(rows) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const map = new Map();
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      for (const r of rows) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const key = `${r.type}\u0000${r.wfs}`;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const prev = map.get(key);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if (!prev || r.date > prev.date || (r.date === prev.date && r.order > prev.order)) map.set(key, r);
+      }
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return [...map.values()];
+    }
+    // รวมจำนวนทีม On/Off, Success/Reject และค่าเฉลี่ยต่อ On-team-day
+    function summarize(rows, type) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const list = type ? rows.filter(r => r.type === type) : rows;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const teams = teamSnapshot(list);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const on = teams.filter(r => r.status === 'On').length;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const off = teams.length - on;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const success = list.reduce((a,r) => a + r.success, 0);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const reject = list.reduce((a,r) => a + r.reject, 0);
+      // Each unique (date,type,WFS) with status On is one team-day.
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const onDays = new Set(list.filter(r => r.status === 'On').map(r => `${r.date}|${r.type}|${r.wfs}`)).size;
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return { total: teams.length, on, off, success, reject, onDays,
+        average: onDays ? success / onDays : null };
+    }
+    // คำนวณจำนวนวันจริงตามปฏิทินในเดือนที่เลือก (รองรับปีอธิกสุรทิน เช่น ก.พ. 28 หรือ 29 วัน)
+    function daysInMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return 0;
+      const [y, m] = ym.split('-').map(Number);
+      return new Date(Date.UTC(y, m, 0)).getUTCDate();
+    }
+    // คำนวณจำนวนวันจริงระหว่างวันที่เริ่มต้นและสิ้นสุด (นับรวมทั้งวันเริ่มและวันจบ)
+    function daysBetween(startIso, endIso) {
+      if (!startIso || !endIso || startIso > endIso) return 0;
+      const a = new Date(startIso + 'T12:00:00Z');
+      const b = new Date(endIso + 'T12:00:00Z');
+      return Math.round((b - a) / 86400000) + 1;
+    }
+    // อัปเดตการแสดงช่องเลือกวันที่ให้ตรงกับปุ่มช่วงเวลา (รายวัน / รายสัปดาห์ / รายเดือน)
+    function syncPeriodControls() {
+      $('selectedDate').classList.toggle('hidden', state.period !== 'daily');
+      $('weekRangeBox').classList.toggle('hidden', state.period !== 'weekly');
+      $('monthBox').classList.toggle('hidden', state.period !== 'monthly');
+    }
+    // เลือกแถวที่อยู่ในวัน / ช่วงวันที่รายสัปดาห์ / เดือนในปฏิทิน และใช้ตัวกรองสถานะทีม
+    function getView() {
+      const history = filteredHistory();
+      let within = [];
+      let label = '';
+      let dayCount = 0;
+
+      if (state.period === 'daily') {
+        const d = $('selectedDate').value;
+        within = history.filter(r => r.date === d);
+        dayCount = d ? 1 : 0;
+        label = d ? `วันที่ ${d} (${dayCount} วัน)` : 'ยังไม่ได้เลือกวันที่';
+      } else if (state.period === 'weekly') {
+        let s = $('weekStartDate').value;
+        let e = $('weekEndDate').value;
+        if (s && e && s > e) { const tmp = s; s = e; e = tmp; } // สลับอัตโนมัติหากเลือกวันจบก่อนวันเริ่ม
+        within = history.filter(r => (!s || r.date >= s) && (!e || r.date <= e));
+        dayCount = (s && e) ? daysBetween(s, e) : 0;
+        label = (s && e) ? `ช่วง ${s} ถึง ${e} (รวม ${dayCount} วัน)` : 'กรุณาเลือกวันเริ่มต้นและสิ้นสุด';
+      } else if (state.period === 'monthly') {
+        const ym = $('selectedMonth').value;
+        dayCount = daysInMonth(ym);
+        within = history.filter(r => ym && r.date.slice(0, 7) === ym);
+        label = ym ? `เดือน ${ym} (ปฏิทินมี ${dayCount} วัน)` : 'กรุณาเลือกเดือน';
+      }
+
+      const activeDaysInData = new Set(within.map(r => r.date)).size;
+      const meta = $('periodMeta');
+      if (meta) {
+        meta.textContent = label + (within.length ? ` | พบข้อมูล ${activeDaysInData} วัน` : '');
+      }
+
+      // Status filter applies to the latest status per team, not individual historical rows.
+      const status = $('teamStatus').value;
+      if (!status) return { rows: within, label, dayCount, activeDaysInData };
+      const allowed = new Set(teamSnapshot(within).filter(r => r.status === status).map(r => `${r.type}|${r.wfs}`));
+      return { rows: within.filter(r => allowed.has(`${r.type}|${r.wfs}`)), label, dayCount, activeDaysInData };
+    }
+
+    // ------------------------------------------------------------
+    // 3. DONUTS
+    // ------------------------------------------------------------
+    // สร้าง HTML ของโดนัท Success/Reject และแสดงเปอร์เซ็นต์
+    function showDonut(id, info) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const total = info.success + info.reject;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const pct = total ? info.success / total * 100 : 0;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $(id).innerHTML = `<div class="single-ring" style="--pct:${pct}%"><div class="hole"><strong>${pct.toFixed(1)}%</strong><small>Success</small></div></div>
+        <div class="legend"><b class="cyan">Success ${format(info.success)}</b><br><b class="pink">Reject ${format(info.reject)}</b><div class="divider"></div>Reject ${total ? (100-pct).toFixed(1) : '0.0'}%<br>Total ${format(total)}</div>`;
+    }
+    // ส่งเปอร์เซ็นต์ทีม On ของ MA/Install ไปยังวงโดนัทสองชั้น
+    function updateTeamDonut(ma, install) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const percent = x => x.total ? 100 * x.on / x.total : 0;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('teamDonut').style.setProperty('--ma', percent(ma) + '%');
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('teamDonut').style.setProperty('--install', percent(install) + '%');
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('teamLegend').innerHTML = `<b class="cyan">MA ${format(ma.on)} / ${format(ma.total)}</b><br>On ${percent(ma).toFixed(1)}% · Off ${format(ma.off)}<div class="divider"></div>
+        <b class="lime">Install ${format(install.on)} / ${format(install.total)}</b><br>On ${percent(install).toFixed(1)}% · Off ${format(install.off)}`;
+    }
+
+    // ------------------------------------------------------------
+    // 4. CANVAS CHART UTILITIES (NO EXTERNAL DEPENDENCIES)
+    // ------------------------------------------------------------
+    // เตรียมพื้นที่ Canvas ตามขนาดหน้าจอและความละเอียดพิกเซล
+    function canvasContext(id) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const canvas = $(id);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const width = Math.max(250, canvas.getBoundingClientRect().width);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const height = 290; const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const ctx = canvas.getContext('2d'); ctx.scale(ratio,ratio);
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return { ctx, width, height };
+    }
+    // วาดเส้นกริดแนวนอนและตัวเลขแกน Y ของกราฟ
+    function axes(ctx,w,h,max) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const x0=44, y0=20, chartW=w-60, chartH=h-65;
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+      ctx.font='11px Segoe UI, sans-serif'; ctx.textAlign='left';
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      for(let i=0;i<=4;i++) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const y=y0+i*chartH/4;
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+        ctx.strokeStyle='#37516a'; ctx.lineWidth=1; ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+chartW,y);ctx.stroke();
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+        ctx.fillStyle='#a9c1d7';ctx.fillText(format(max*(4-i)/4),2,y+4);
+      }
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return {x0,y0,chartW,chartH};
+    }
+    // วาดแท่ง Success/Reject พร้อมเส้น KPI และเส้นเป้าหมาย
+    function drawWfsChart(id, rows, type) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const groups = new Map();
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      for(const r of rows.filter(x=>x.type===type)) {
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if(!groups.has(r.wfs)) groups.set(r.wfs,[]);
+        groups.get(r.wfs).push(r);
+      }
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const items = [...groups].map(([wfs,list]) => ({wfs,...summarize(list)}))
+        .sort((a,b)=>b.success-a.success).slice(0,8);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const {ctx,width:w,height:h}=canvasContext(id);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const max=Math.max(1,...items.map(r=>r.success),...items.map(r=>r.reject))*1.12;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const a=axes(ctx,w,h,max), n=Math.max(1,items.length),step=a.chartW/n;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const kpiMax=Math.max(TARGET[type]*1.4,...items.map(r=>r.average||0))*1.15;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const toY=v=>a.y0+a.chartH-(v/kpiMax)*a.chartH;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const targetY=toY(TARGET[type]);
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+      ctx.strokeStyle='#ffd36a';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x0,targetY);ctx.lineTo(a.x0+a.chartW,targetY);ctx.stroke();ctx.setLineDash([]);
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+      ctx.strokeStyle='#b59cff';ctx.lineWidth=2;ctx.beginPath();
+      items.forEach((item,i)=>{
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const x=a.x0+i*step;
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+        for(const [j,v] of [item.success,item.reject].entries()) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+          const height=v/max*a.chartH;
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+          ctx.fillStyle=j?'#ff6f9f':'#00e5dc';
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+          ctx.fillRect(x+step*(j?.52:.17),a.y0+a.chartH-height,Math.max(2,step*.29),height);
+        }
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const px=x+step*.5,py=toY(item.average||0);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+        ctx.save();ctx.translate(px,h-38);ctx.rotate(-Math.PI/4);ctx.fillStyle='#d9eaff';ctx.font='10px Segoe UI';ctx.textAlign='right';ctx.fillText(item.wfs.slice(0,13),0,0);ctx.restore();
+      });
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+      ctx.stroke();ctx.fillStyle='#b59cff';ctx.font='11px Segoe UI';ctx.fillText('KPI axis max: '+format(kpiMax,1),a.x0+3,12);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if(!items.length){ctx.fillStyle='#a6bfd5';ctx.fillText('ไม่มีข้อมูล',a.x0+12,50);}
+    }
+    // คำนวณแนวโน้มเชิงเส้นแบบ least squares เพื่อทำนาย 3 ช่วงถัดไป
+    function forecast(values) {
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if(values.length<3)return [];
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const n=values.length,mean=values.reduce((a,b)=>a+b,0)/n;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const slope=values.reduce((a,v,i)=>a+(i-(n-1)/2)*(v-mean),0)/(n*(n*n-1)/12);
+    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      return Array.from({length:3},(_,i)=>Math.max(0,mean+slope*((n-1)/2+i+1)));
+    }
+    // วาดเส้นแนวโน้ม MA และ Install พร้อมเส้นประของค่าพยากรณ์
+    function drawTrend(history) {
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const groups=new Map();
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      for(const r of history){const key=bucket(r.date,state.trend);if(!groups.has(key))groups.set(key,{MA:0,Install:0});groups.get(key)[r.type]+=r.success;}
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const points=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const labels=points.map(p=>p[0]);const ma=points.map(p=>p[1].MA),install=points.map(p=>p[1].Install);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const maFuture=forecast(ma),installFuture=forecast(install);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const {ctx,width:w,height:h}=canvasContext('trendChart');
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const max=Math.max(1,...ma,...install,...maFuture,...installFuture)*1.15;
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const a=axes(ctx,w,h,max),future=Math.max(maFuture.length,installFuture.length);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const count=Math.max(1,labels.length+future),step=a.chartW/Math.max(1,count-1);
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const pos=(i,v)=>[a.x0+i*step,a.y0+a.chartH-v/max*a.chartH];
+      function draw(values,extra,color){
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if(!values.length)return;
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+        ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();values.forEach((v,i)=>{const [x,y]=pos(i,v);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if(extra.length){ctx.setLineDash([6,4]);ctx.beginPath();[values.at(-1),...extra].forEach((v,i)=>{const [x,y]=pos(values.length-1+i,v);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);}
+      }
+      draw(ma,maFuture,'#00e5dc');draw(install,installFuture,'#a9f451');
+    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
+      ctx.fillStyle='#b7cce0';ctx.font='10px Segoe UI';ctx.textAlign='center';
+      labels.forEach((s,i)=>{if(labels.length>7&&i%2) return;ctx.fillText(s.slice(5),a.x0+i*step,h-20);});
+    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      for(let i=0;i<future;i++)ctx.fillText('F'+(i+1),a.x0+(labels.length+i)*step,h-20);
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('forecastNote').textContent=future?'เส้นประคาดการณ์ 3 ช่วงจาก Linear Regression (ไม่ใช่การรับประกัน)':'ต้องมีอย่างน้อย 3 ช่วงข้อมูลจึงจะแสดงการพยากรณ์';
+    }
+
+    // ------------------------------------------------------------
+    // 5. RENDER AND EVENTS
+    // ------------------------------------------------------------
+    // สร้างรายการ WFS ใน dropdown จากไฟล์ CSV ที่โหลด
+    function updateOptions(){
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const sel=$('wfs'),previous=sel.value;
+      sel.replaceChildren(new Option('ทุก WFS NAME',''));
+      [...new Set(state.rows.map(r=>r.wfs))].sort().forEach(w=>sel.add(new Option(w,w)));
+      sel.value=previous;
+    }
+    // คำนวณและอัปเดตทุก KPI โดนัท และกราฟตามตัวกรอง
+    function render(){
+      const view = getView();
+      const rows = view.rows, ma = summarize(rows,'MA'), install = summarize(rows,'Install');
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const total=summarize(rows);
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('allTeams').textContent=format(total.total);
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('allTeamsDetail').textContent=`MA ${format(ma.total)} | Install ${format(install.total)}`;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('onOff').textContent=`${format(total.on)} / ${format(total.off)}`;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('onOffDetail').textContent=`On ${total.total?(total.on/total.total*100).toFixed(1):'0.0'}% | Off ${total.total?(total.off/total.total*100).toFixed(1):'0.0'}%`;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('jobs').textContent=`${format(total.success)} / ${format(total.reject)}`;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('jobDetail').textContent=`MA ${format(ma.success)} | Install ${format(install.success)}`;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('maAvg').textContent=ma.average===null?'N/A':format(ma.average,2);
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      $('installAvg').textContent=install.average===null?'N/A':format(install.average,2);
+      updateTeamDonut(ma,install);showDonut('maDonut',ma);showDonut('installDonut',install);
+      drawWfsChart('maChart',rows,'MA');drawWfsChart('installChart',rows,'Install');
+      // Trend includes all loaded dates, honoring office, WFS and team-type filters.
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const history=filteredHistory().filter(r=>!$('teamStatus').value||r.status===$('teamStatus').value);
+      drawTrend(history);
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+      if(state.rows.length)$('notice').textContent=`โหลด ${format(state.rows.length)} แถว | แสดง ${format(rows.length)} แถว | ${state.period.toUpperCase()} | ${view.label}`;
+    }
+    // เมื่อเลือกไฟล์ CSV ให้โหลด ตรวจสอบ แปลงข้อมูล แล้ววาด Dashboard
+    $('csvFile').addEventListener('change',async event=>{
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const file=event.target.files?.[0];if(!file)return;
+      try{
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+        const parsed=normalizeData(parseCSV(await file.text()));
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+        state.rows=parsed.data;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+        const sortedDates = [...new Set(state.rows.map(r => r.date))].sort();
+        const latestDate = sortedDates.at(-1);
+        $('selectedDate').value = latestDate;
+        // ตั้งค่าเริ่มต้นของช่วงรายสัปดาห์เป็นวันจันทร์ถึงวันอาทิตย์ของสัปดาห์ล่าสุดที่มีข้อมูล
+        const ws = weekStart(latestDate);
+        const weDate = new Date(ws + 'T12:00:00Z');
+        weDate.setUTCDate(weDate.getUTCDate() + 6);
+        $('weekStartDate').value = ws;
+        $('weekEndDate').value = weDate.toISOString().slice(0, 10);
+        // ตั้งค่าเริ่มต้นของรายเดือนเป็นเดือนของข้อมูลล่าสุด
+        $('selectedMonth').value = latestDate.slice(0, 7);
+        syncPeriodControls();
+        updateOptions();render();
+    // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
+        if(parsed.skipped)$('notice').textContent+=` | ข้าม ${parsed.skipped} แถวที่ข้อมูลไม่สมบูรณ์`;
+      }catch(error){$('notice').textContent='ไม่สามารถนำเข้าไฟล์: '+error.message;}
+      event.target.value='';
+    });
+    // เมื่อคลิกปุ่มช่วงเวลา เปลี่ยนมุมมอง KPI รายวัน/สัปดาห์/เดือน
+    $('periodButtons').addEventListener('click',event=>{
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const button=event.target.closest('button[data-period]');if(!button)return;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      state.period=button.dataset.period;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      document.querySelectorAll('#periodButtons button').forEach(b=>b.classList.toggle('active',b===button));
+      syncPeriodControls();
+      render();
+    });
+    // เมื่อคลิกปุ่มกราฟแนวโน้ม เปลี่ยนการรวมข้อมูลรายวัน/สัปดาห์/เดือน
+    $('trendButtons').addEventListener('click',event=>{
+    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
+      const button=event.target.closest('button[data-trend]');if(!button)return;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      state.trend=button.dataset.trend;
+    // อัปเดตข้อมูลหรือส่วนแสดงผลบนหน้าจอ
+      document.querySelectorAll('#trendButtons button').forEach(b=>b.classList.toggle('active',b===button));render();
+    });
+    // เมื่อผู้ใช้เปลี่ยนตัวกรอง ให้คำนวณ Dashboard ใหม่
+    ['selectedDate','weekStartDate','weekEndDate','selectedMonth','teamType','teamStatus','office','wfs'].forEach(id=>$(id).addEventListener('change',render));
+    // วาดกราฟใหม่เมื่อขนาดหน้าต่างเปลี่ยน
+    window.addEventListener('resize',render);
+    render();
+  </script>
+</body>
+</html>
