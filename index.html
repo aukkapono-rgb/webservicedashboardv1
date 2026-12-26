@@ -8,119 +8,392 @@
     <!-- ทำให้ความกว้างหน้าเว็บสอดคล้องกับจอมือถือ -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- ชื่อแท็บบนเบราว์เซอร์ -->
-  <title>ZONE 3 TEAM PERFORMANCE | V5</title>
+  <title>ZONE PERFORMANCE | V5.2 (16:9 White-Green Glow)</title>
   <!-- CSS: ความสวยงาม สี การจัดวาง และ Responsive Layout -->
     <!-- เริ่มส่วน CSS ที่กำหนดหน้าตาและสี -->
   <style>
-    /* กำหนดตัวแปรสีส่วนกลางและฟอนต์: แก้สีที่นี่เพื่อเปลี่ยนธีมทั้งหน้า */
+    /* ============================================================
+       THEME: White & Glowing Emerald Green (16:9 Fullscreen Fit)
+       โทนสีขาว-เขียวเรืองแสง คล้ายภาพต้นแบบ พร้อมปรับสัดส่วน 16:9 พอดีจอ
+       ============================================================ */
     :root {
-      color-scheme: dark;
-      --bg: #071322; --panel: #11243b; --line: #315575;
-      --text: #eef8ff; --muted: #a6bfd5; --cyan: #00e5dc;
-      --lime: #a9f451; --pink: #ff6f9f; --purple: #b59cff;
-      --yellow: #ffd36a;
+      color-scheme: light;
+      --bg-a: #0a3c4f;          /* พื้นหลังรอบนอกเขียวอมน้ำเงินเข้ม (ขับให้การ์ดขาวโดดเด่น) */
+      --bg-b: #0d5c5a;
+      --bg-c: #137a6f;
+      --card: #ffffff;          /* การ์ดสีขาวสะอาด */
+      --card-soft: #f4fbf9;     /* พื้นหลังกล่อง KPI อ่อนๆ */
+      --line: #d6ebe5;          /* เส้นขอบการ์ดบางๆ */
+      --text: #0f2a2e;          /* สีตัวอักษรหลักเข้มอ่านง่าย */
+      --muted: #5a7a7e;         /* สีตัวอักษรรอง */
+      --cyan: #00c9a7;          /* เขียวอมฟ้านีออน (MA / Success) */
+      --lime: #19d88b;          /* เขียวสว่างเรืองแสง (Install / On) */
+      --pink: #ff5c7c;          /* ชมพูอมแดง (Reject) */
+      --purple: #6b63d6;        /* ม่วงอมน้ำเงิน (Avg KPI) */
+      --yellow: #f0a500;        /* เหลืองอำพัน (Target Line) */
+      --glow-green: 0 0 14px rgba(0, 201, 167, 0.35);
+      --glow-lime: 0 0 14px rgba(25, 216, 139, 0.35);
       font-family: "Segoe UI", Tahoma, sans-serif;
     }
+
     * { box-sizing: border-box; }
-    /* ตั้งค่าพื้นหลังไล่สี ขอบหน้า และสีตัวอักษร */
-    body { margin: 0; padding: 18px; color: var(--text); background: radial-gradient(ellipse at top,#173654,var(--bg) 65%); }
-    /* จำกัดความกว้างของ Dashboard เพื่อให้อ่านง่ายบนจอใหญ่ */
-    .shell { max-width: 1800px; margin: auto; }
-    /* จัดชื่อ Dashboard กับปุ่ม Import ให้อยู่คนละด้านและตัดบรรทัดเมื่อจอแคบ */
-    .titlebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    /* ขนาดชื่อเรื่องปรับตามความกว้างหน้าจอ พร้อมเอฟเฟกต์เรืองแสง */
-    h1 { margin: 0; font-size: clamp(23px,3vw,36px); letter-spacing: 1px; text-shadow: 0 0 20px #00e5dc77; }
-    /* เน้นคำว่า ZONE 3 ด้วยสีฟ้า */
-    h1 span { color: var(--cyan); }
-    /* กำหนดรูปแบบหัวข้อของแต่ละการ์ด */
-    h2 { font-size: 17px; margin: 0 0 12px; }
-    /* รูปแบบข้อความอธิบายและข้อความรอง */
-    .muted, .help { color: var(--muted); font-size: 13px; }
-    /* สร้างการ์ดสีเข้ม ขอบมน และขอบเรืองแสงเล็กน้อย */
-    .panel { min-width: 0; background: linear-gradient(145deg,#152e49,#0d1d33); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: inset 0 1px #6fb8e522,0 0 16px #00b8ff14; }
-    /* วางการ์ดเป็นตารางหลัก 3 คอลัมน์ */
-    .layout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
-    /* ทำให้การ์ดตัวกรองด้านบนกินพื้นที่ครบทั้ง 3 คอลัมน์ */
-    .full { grid-column: 1 / -1; }
-    /* แบ่งตัวกรองแถวบนเป็น 3 ช่องเท่ากัน */
-    .filters-top { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-    /* แบ่งตัวกรองแถวล่างเป็น Office 1 ส่วน และ WFS 2 ส่วน */
-    .filters-bottom { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 12px; }
-    /* จัดป้ายชื่อและช่องเลือกให้เรียงจากบนลงล่าง */
-    .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
-    /* ตั้งค่ารูปลักษณ์พื้นฐานของช่องกรอกและปุ่ม */
-    input,select,button { font: inherit; border: 1px solid #4b718d; background: #203b58; color: white; border-radius: 9px; padding: 9px; min-width: 0; }
-    /* ให้ dropdown และช่องวันที่/เดือนกว้างเต็มพื้นที่ */
+
+    /* ล็อกความสูงเต็มหน้าจอ 100vh เพื่อให้จบในหน้าจอโน้ตบุ๊ก 16:9 ไม่มี Scroll Bar */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+    }
+
+    /* กรอบหลัก 16:9 แบบยืดหยุ่น (สูงสุด 1920x1080 พอดีจอโน้ตบุ๊กทุกขนาด) */
+    .shell {
+      width: 100%;
+      height: 100vh;
+      max-width: 1920px;
+      max-height: 1080px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    /* แถบชื่อรายงานและปุ่ม Import CSV */
+    .titlebar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 201, 167, 0.28);
+      box-shadow: 0 4px 16px rgba(4, 38, 42, 0.16), var(--glow-green);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(16px, 1.4vw, 24px);
+      letter-spacing: 0.5px;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    h1 span {
+      color: #00a88b;
+      text-shadow: 0 0 12px rgba(0, 201, 167, 0.4);
+    }
+    h2 {
+      font-size: clamp(12px, 0.9vw, 15px);
+      margin: 0 0 4px;
+      color: #0c3539;
+      letter-spacing: 0.3px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .muted, .help {
+      color: var(--muted);
+      font-size: clamp(10px, 0.68vw, 11.5px);
+      margin: 0;
+    }
+
+    .upload {
+      padding: 7px 14px !important;
+      border-radius: 9px !important;
+      cursor: pointer;
+      font-size: 12px;
+      background: linear-gradient(135deg, #00c9a7, #19d88b) !important;
+      border: none !important;
+      color: #04322b !important;
+      font-weight: 800 !important;
+      box-shadow: var(--glow-green);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .upload:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(0, 201, 167, 0.55);
+    }
+
+    /* แถบสถานะการนำเข้าไฟล์ */
+    #notice {
+      flex: 0 0 auto;
+      font-size: 11px;
+      line-height: 1.25;
+      min-height: 16px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      color: #e9fff9;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* กริดหลัก 3 คอลัมน์ x 3 แถว เต็มพื้นที่ที่เหลือแบบพอดีจอ */
+    .layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto minmax(0, 0.92fr) minmax(0, 1.32fr);
+      gap: 9px;
+    }
+
+    /* การ์ดสีขาวขอบมน พร้อมเงาเรืองแสงสีเขียวอ่อนๆ */
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 20px rgba(4, 38, 42, 0.18), 0 0 12px rgba(0, 201, 167, 0.14);
+      overflow: hidden;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+      padding: 9px 12px;
+      gap: 7px;
+    }
+
+    /* รวมตัวกรองทั้งหมดไว้ในแถวเดียวเพื่อประหยัดพื้นที่แนวตั้ง */
+    .filters-top {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+    .filters-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      align-items: end;
+    }
+    /* จัดกลุ่มแถวตัวกรองให้กระชับบนจอ 16:9 */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-weight: 700;
+      font-size: 11px;
+      color: #1c4448;
+      min-width: 0;
+    }
+
+    input, select, button {
+      font: inherit;
+      font-size: 11.5px;
+      border: 1px solid #cce3dd;
+      background: #f5fbf9;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      min-width: 0;
+      height: 29px;
+    }
     select, input[type=date], input[type=month] { width: 100%; }
-    .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
-    .range-sep { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px; align-items: center; }
+    .range-sep { color: var(--muted); font-size: 11px; font-weight: 700; }
     .hidden { display: none !important; }
     .chart-title .buttons { flex-wrap: nowrap; }
     .chart-title .buttons button { white-space: nowrap; }
-    /* แสดงตัวชี้เมาส์รูปมือเมื่อวางบนปุ่ม */
-    button { cursor: pointer; }
-    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-    button.active, .upload { background: var(--cyan); border-color: var(--cyan); color: #052532; font-weight: 800; }
-    /* เรียงปุ่มหลายปุ่มในแนวนอน */
-    .buttons { display: flex; gap: 5px; flex-wrap: wrap; }
-    /* แบ่งความกว้างปุ่มในกลุ่มให้ใกล้เคียงกัน */
-    .buttons button { flex: 1; }
-    /* รูปแบบสำรองสำหรับจัดวันที่ในแนวนอน */
-    .date-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-    /* จัดกล่อง KPI 5 กล่องในแถวเดียวบนจอใหญ่ */
-    .stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
-    /* กำหนดพื้นหลังและขอบของกล่อง KPI */
-    .stat { background: #203b57; border: 1px solid #3a607e; border-radius: 12px; padding: 12px; }
-    /* กำหนดตัวเลข KPI ให้เด่นและปรับขนาดตามหน้าจอ */
-    .stat .value { font-size: clamp(19px,2vw,28px); font-weight: 800; margin-top: 6px; color: var(--cyan); }
-    .stat:nth-child(2) .value { color: var(--lime); }
-    .stat:nth-child(3) .value { color: var(--pink); }
-    .stat:nth-child(4) .value { color: var(--purple); }
-    .stat:nth-child(5) .value { color: var(--yellow); }
-    /* จัดวงโดนัทและตัวเลขคำอธิบายให้อยู่กึ่งกลาง */
-    .rings { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
-    /* กำหนดกรอบของโดนัท 2 ชั้น */
-    .double-ring { width: 194px; height: 194px; position: relative; flex: 0 0 auto; }
-    /* ทำวงกลมและวางชั้นซ้อนกัน */
-    .ring-outer, .ring-inner { position: absolute; border-radius: 50%; display: grid; place-items: center; }
-    /* วงนอก MA: สีฟ้าคือ On และสีเทาคือ Off */
-    .ring-outer { inset: 0; background: conic-gradient(var(--cyan) 0 var(--ma),#52677f var(--ma) 100%); }
-    /* วงใน Install: สีเขียวคือ On และสีเทาคือ Off */
-    .ring-inner { inset: 27px; background: conic-gradient(var(--lime) 0 var(--install),#52677f var(--install) 100%); border: 6px solid #122840; }
-    /* สร้างวงกลมตรงกลางเพื่อวางข้อความ MA / Install */
-    .ring-inner::after { content: 'MA / Install'; position: absolute; inset: 27px; display: grid; place-items: center; border-radius: 50%; background: #10243a; color: white; font-size: 12px; text-align: center; }
-    /* สร้างโดนัท Success/Reject ด้วย conic-gradient */
-    .single-ring { width: 180px; height: 180px; flex: 0 0 auto; border-radius: 50%; background: conic-gradient(var(--cyan) 0 var(--pct),var(--pink) var(--pct) 100%); display: grid; place-items: center; }
-    /* สร้างรูตรงกลางโดนัทและจัดข้อความให้อยู่กลางวง */
-    .single-ring .hole { width: 122px; height: 122px; background: #11253d; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    /* ทำตัวเลขเปอร์เซ็นต์ตรงกลางให้ใหญ่ */
-    .hole strong { color: var(--cyan); font-size: 30px; }
-    /* จัดรูปแบบตัวเลขและคำอธิบายข้างโดนัท */
-    .legend { font-size: 13px; line-height: 1.9; }
-    /* เน้นตัวเลขในคำอธิบาย */
-    .legend b { font-size: 16px; }
-    /* คลาสสีสำหรับตัวเลข/คำอธิบายแต่ละประเภท */
-    .cyan { color: var(--cyan); } .lime { color: var(--lime); } .pink { color: var(--pink); }
-    /* เส้นคั่นระหว่างข้อมูล MA และ Install */
-    .divider { border-top: 1px solid #38516b; margin: 9px 0; }
-    /* พื้นที่วาดกราฟแท่งและกราฟเส้นด้วย JavaScript */
-    canvas { display: block; width: 100%; height: 290px; }
-    /* จัดหัวข้อและปุ่มเปลี่ยนช่วงเวลาของกราฟ */
-    .chart-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    /* ทำปุ่มในหัวข้อกราฟให้กะทัดรัด */
-    .chart-title .buttons button { padding: 5px 7px; font-size: 12px; }
-    /* จัดคำอธิบายสีของกราฟ */
-    .key { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; margin: 6px 0; }
-    /* เติมสัญลักษณ์จุดหน้าคำอธิบายกราฟ */
+
+    button { cursor: pointer; font-weight: 600; transition: all 0.15s ease; }
+    button:hover { border-color: var(--cyan); background: #e8faf6; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+    button.active {
+      background: linear-gradient(135deg, #00c9a7, #19d88b);
+      border-color: #00b899;
+      color: #04322b;
+      font-weight: 800;
+      box-shadow: var(--glow-green);
+    }
+
+    .buttons { display: flex; gap: 4px; flex-wrap: nowrap; }
+    .buttons button { flex: 1; padding: 4px 6px; height: 27px; font-size: 11px; }
+    .date-row { display: flex; gap: 6px; align-items: center; }
+
+    /* แถว KPI 5 กล่อง */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .stat {
+      background: var(--card-soft);
+      border: 1px solid #d4ebe4;
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+    .stat .value {
+      font-size: clamp(16px, 1.45vw, 24px);
+      font-weight: 800;
+      margin: 2px 0 1px;
+      line-height: 1.1;
+      color: #00a88b;
+      text-shadow: 0 0 10px rgba(0, 201, 167, 0.25);
+    }
+    .stat:nth-child(2) .value { color: #0db874; text-shadow: 0 0 10px rgba(25, 216, 139, 0.25); }
+    .stat:nth-child(3) .value { color: #e84569; }
+    .stat:nth-child(4) .value { color: #5b52c9; }
+    .stat:nth-child(5) .value { color: #d48d00; }
+
+    /* โดนัท 3 การ์ดแถวกลาง */
+    .rings {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .double-ring {
+      width: clamp(112px, 12.5vh, 148px);
+      height: clamp(112px, 12.5vh, 148px);
+      position: relative;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 8px rgba(0, 201, 167, 0.22));
+    }
+    .ring-outer, .ring-inner {
+      position: absolute;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .ring-outer {
+      inset: 0;
+      background: conic-gradient(var(--cyan) 0 var(--ma), #e2ece9 var(--ma) 100%);
+    }
+    .ring-inner {
+      inset: 20px;
+      background: conic-gradient(var(--lime) 0 var(--install), #d8e5e1 var(--install) 100%);
+      border: 5px solid #ffffff;
+    }
+    .ring-inner::after {
+      content: 'MA / Install';
+      position: absolute;
+      inset: 19px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: inset 0 0 8px rgba(0, 201, 167, 0.12);
+    }
+
+    .single-ring {
+      width: clamp(106px, 12vh, 140px);
+      height: clamp(106px, 12vh, 140px);
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--cyan) 0 var(--pct), var(--pink) var(--pct) 100%);
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 8px rgba(0, 201, 167, 0.22));
+    }
+    .single-ring .hole {
+      width: 68%;
+      height: 68%;
+      background: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.04);
+    }
+    .hole strong {
+      color: #00a88b;
+      font-size: clamp(17px, 1.5vw, 24px);
+      line-height: 1.05;
+    }
+    .hole small { color: var(--muted); font-size: 10px; font-weight: 600; }
+
+    .legend { font-size: clamp(10.5px, 0.72vw, 12px); line-height: 1.55; color: var(--text); }
+    .legend b { font-size: clamp(12px, 0.85vw, 14px); }
+    .cyan { color: #00a88b; }
+    .lime { color: #0db874; }
+    .pink { color: #e84569; }
+    .divider { border-top: 1px solid #d6ebe5; margin: 5px 0; }
+
+    /* กราฟ Canvas แถวล่าง ขยายเต็มพื้นที่การ์ดที่เหลือ */
+    canvas {
+      display: block;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 120px;
+      height: 100%;
+    }
+    .chart-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .chart-title .buttons button {
+      padding: 2px 7px;
+      height: 22px;
+      font-size: 10.5px;
+    }
+    .key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      margin: 2px 0 4px;
+      flex: 0 0 auto;
+    }
     .key span::before { content: '● '; }
-    /* แสดงสถานะการนำเข้าไฟล์หรือข้อความข้อผิดพลาด */
-    #notice { color: var(--yellow); min-height: 25px; padding: 5px 0; }
-    /* ระยะห่างและความสูงบรรทัดของคำแนะนำด้านล่าง */
-    .footer { margin: 14px 0; line-height: 1.7; }
-    /* หน้าจอกลาง: ลดกริดหลักเป็น 2 คอลัมน์และ KPI เป็น 3 คอลัมน์ */
-    @media(max-width:1050px) { .layout { grid-template-columns: repeat(2,minmax(0,1fr)); } .full { grid-column: 1/-1; } .stats { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-    /* หน้าจอมือถือ: แสดงกริดและตัวกรองคอลัมน์เดียว */
-    @media(max-width:650px) { body { padding: 9px; } .layout,.filters-top,.filters-bottom { grid-template-columns: 1fr; } .full { grid-column: auto; } .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+    /* Footer ขนาดกะทัดรัด */
+    .footer {
+      flex: 0 0 auto;
+      margin: 0;
+      line-height: 1.25;
+      font-size: 10px;
+      color: rgba(233, 255, 249, 0.82);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ป้องกัน Overflow เมื่อเปิดบนจอขนาดกลางหรือเล็กมาก */
+    @media(max-width: 1180px), (max-height: 620px) {
+      html, body { overflow: auto; }
+      .shell { height: auto; min-height: 100vh; max-height: none; overflow: visible; }
+      .layout { grid-template-rows: auto auto auto; }
+      canvas { min-height: 220px; }
+    }
+    @media(max-width: 900px) {
+      .layout { grid-template-columns: 1fr 1fr; }
+      .full { grid-column: 1 / -1; }
+      .filters-top, .filters-bottom { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media(max-width: 600px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
     <!-- เริ่มเนื้อหาที่แสดงบนหน้าเว็บ -->
@@ -129,7 +402,7 @@
   <main class="shell">
     <!-- แถบชื่อรายงานและปุ่ม Import CSV -->
     <header class="titlebar">
-      <div><h1><span>ZONE 3</span> TEAM PERFORMANCE</h1><div class="muted">MA / Install | Daily • Weekly • Monthly | CSV Analytics</div></div>
+      <div><h1><span>ZONE </span> PERFORMANCE</h1><div class="muted">MA / Install | Daily • Weekly • Monthly | CSV Analytics</div></div>
       <label class="upload" style="padding:12px;border-radius:10px;cursor:pointer">📂 Import example.csv <input type="file" id="csvFile" accept=".csv,text/csv" hidden /></label>
     </header>
     <!-- พื้นที่ข้อความแจ้งสถานะการอ่าน CSV -->
@@ -187,7 +460,7 @@
       <section class="panel"><div class="chart-title"><h2>SUCCESS TREND & FORECAST</h2><div class="buttons" id="trendButtons"><button data-trend="daily" class="active">วัน</button><button data-trend="weekly">สัปดาห์</button><button data-trend="monthly">เดือน</button></div></div><div class="key"><span class="cyan">MA</span><span class="lime">Install</span><span style="color:var(--yellow)">เส้นประ = Forecast</span></div><canvas id="trendChart" role="img" aria-label="แนวโน้ม Success สองประเภททีม พร้อมพยากรณ์"></canvas><p class="help" id="forecastNote">พยากรณ์ 3 ช่วงถัดไปด้วย Linear Regression เมื่อมีข้อมูล ≥ 3 ช่วง</p></section>
     </div>
     <!-- คำแนะนำการใช้ไฟล์ CSV และการทำงานในเบราว์เซอร์ -->
-    <p class="footer help">วิธีใช้: บันทึกไฟล์นี้เป็น <b>dashboard_v5.html</b> แล้วเปิดในเบราว์เซอร์ เลือก CSV UTF-8 ที่มี Date, Office, TeamType, WFS NAME, Team status, Success, Reject (SOA Code ไม่บังคับ) | ข้อมูลประมวลผลภายในเบราว์เซอร์ ไม่อัปโหลดไปเซิร์ฟเวอร์ | Visual in this file was generated with Microsoft Copilot. (ภาพ mockup แยกต่างหาก)</p>
+    <p class="footer help">วิธีใช้: บันทึกไฟล์นี้เป็น <b>code_dashboard_v2.html</b> แล้วเปิดในเบราว์เซอร์ เลือก CSV UTF-8 ที่มี Date, Office, TeamType, WFS NAME, Team status, Success, Reject (SOA Code ไม่บังคับ) | ข้อมูลประมวลผลภายในเบราว์เซอร์ ไม่อัปโหลดไปเซิร์ฟเวอร์ | Visual in this file was generated with Microsoft Copilot. (ภาพ mockup แยกต่างหาก)</p>
   </main>
   <!-- JavaScript: ประมวลผล CSV และแสดง KPI -->
     <!-- เริ่ม JavaScript สำหรับนำเข้าข้อมูล คำนวณ KPI และวาดกราฟ -->
@@ -517,34 +790,26 @@
     // ------------------------------------------------------------
     // เตรียมพื้นที่ Canvas ตามขนาดหน้าจอและความละเอียดพิกเซล
     function canvasContext(id) {
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
       const canvas = $(id);
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
-      const width = Math.max(250, canvas.getBoundingClientRect().width);
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
-      const height = 290; const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
-      const ctx = canvas.getContext('2d'); ctx.scale(ratio,ratio);
-    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(220, rect.width || 300);
+      const height = Math.max(120, rect.height || 190);
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(ratio, ratio);
       return { ctx, width, height };
     }
     // วาดเส้นกริดแนวนอนและตัวเลขแกน Y ของกราฟ
     function axes(ctx,w,h,max) {
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
-      const x0=44, y0=20, chartW=w-60, chartH=h-65;
-    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-      ctx.font='11px Segoe UI, sans-serif'; ctx.textAlign='left';
-    // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
+      const x0=38, y0=16, chartW=w-50, chartH=Math.max(50, h-58);
+      ctx.font='10.5px Segoe UI, sans-serif'; ctx.textAlign='left';
       for(let i=0;i<=4;i++) {
-    // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
         const y=y0+i*chartH/4;
-    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-        ctx.strokeStyle='#37516a'; ctx.lineWidth=1; ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+chartW,y);ctx.stroke();
-    // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-        ctx.fillStyle='#a9c1d7';ctx.fillText(format(max*(4-i)/4),2,y+4);
+        ctx.strokeStyle='#dcebe6'; ctx.lineWidth=1; ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+chartW,y);ctx.stroke();
+        ctx.fillStyle='#4f6f73';ctx.fillText(format(max*(4-i)/4),2,y+3.5);
       }
-    // คืนผลลัพธ์ให้ฟังก์ชันที่เรียกใช้
       return {x0,y0,chartW,chartH};
     }
     // วาดแท่ง Success/Reject พร้อมเส้น KPI และเส้นเป้าหมาย
@@ -573,9 +838,9 @@
     // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
       const targetY=toY(TARGET[type]);
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-      ctx.strokeStyle='#ffd36a';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x0,targetY);ctx.lineTo(a.x0+a.chartW,targetY);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle='#f0a500';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(a.x0,targetY);ctx.lineTo(a.x0+a.chartW,targetY);ctx.stroke();ctx.setLineDash([]);
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-      ctx.strokeStyle='#b59cff';ctx.lineWidth=2;ctx.beginPath();
+      ctx.strokeStyle='#6b63d6';ctx.lineWidth=2;ctx.beginPath();
       items.forEach((item,i)=>{
     // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
         const x=a.x0+i*step;
@@ -584,7 +849,7 @@
     // ประกาศ/คำนวณค่าชั่วคราวสำหรับขั้นตอนนี้
           const height=v/max*a.chartH;
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-          ctx.fillStyle=j?'#ff6f9f':'#00e5dc';
+          ctx.fillStyle=j?'#ff5c7c':'#00c9a7';
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
           ctx.fillRect(x+step*(j?.52:.17),a.y0+a.chartH-height,Math.max(2,step*.29),height);
         }
@@ -593,12 +858,12 @@
     // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
         if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-        ctx.save();ctx.translate(px,h-38);ctx.rotate(-Math.PI/4);ctx.fillStyle='#d9eaff';ctx.font='10px Segoe UI';ctx.textAlign='right';ctx.fillText(item.wfs.slice(0,13),0,0);ctx.restore();
+        ctx.save();ctx.translate(px,h-38);ctx.rotate(-Math.PI/4);ctx.fillStyle='#1d4347';ctx.font='10px Segoe UI';ctx.textAlign='right';ctx.fillText(item.wfs.slice(0,13),0,0);ctx.restore();
       });
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-      ctx.stroke();ctx.fillStyle='#b59cff';ctx.font='11px Segoe UI';ctx.fillText('KPI axis max: '+format(kpiMax,1),a.x0+3,12);
+      ctx.stroke();ctx.fillStyle='#5b52c9';ctx.font='11px Segoe UI';ctx.fillText('KPI axis max: '+format(kpiMax,1),a.x0+3,12);
     // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
-      if(!items.length){ctx.fillStyle='#a6bfd5';ctx.fillText('ไม่มีข้อมูล',a.x0+12,50);}
+      if(!items.length){ctx.fillStyle='#5a7a7e';ctx.fillText('ไม่มีข้อมูล',a.x0+12,50);}
     }
     // คำนวณแนวโน้มเชิงเส้นแบบ least squares เพื่อทำนาย 3 ช่วงถัดไป
     function forecast(values) {
@@ -641,9 +906,9 @@
     // ตรวจเงื่อนไขก่อนดำเนินการ เพื่อหลีกเลี่ยงข้อมูลผิด
         if(extra.length){ctx.setLineDash([6,4]);ctx.beginPath();[values.at(-1),...extra].forEach((v,i)=>{const [x,y]=pos(values.length-1+i,v);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);}
       }
-      draw(ma,maFuture,'#00e5dc');draw(install,installFuture,'#a9f451');
+      draw(ma,maFuture,'#00b89c');draw(install,installFuture,'#19d88b');
     // วาดหรือกำหนดรูปแบบเส้น/ข้อความบน Canvas
-      ctx.fillStyle='#b7cce0';ctx.font='10px Segoe UI';ctx.textAlign='center';
+      ctx.fillStyle='#3b5f63';ctx.font='10px Segoe UI';ctx.textAlign='center';
       labels.forEach((s,i)=>{if(labels.length>7&&i%2) return;ctx.fillText(s.slice(5),a.x0+i*step,h-20);});
     // วนทำงานซ้ำกับรายการข้อมูลหรือจุดบนกราฟ
       for(let i=0;i<future;i++)ctx.fillText('F'+(i+1),a.x0+(labels.length+i)*step,h-20);
