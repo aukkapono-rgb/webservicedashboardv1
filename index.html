@@ -4,7 +4,7 @@
   <!-- Step 1: ตั้งค่า UTF-8 รองรับภาษาไทย และ Viewport -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZONE PERFORMANCE | V8.0 (16:9 White Glow + Icons)</title>
+  <title>ZONE 3 TEAM PERFORMANCE | V9.0 (16:9 White Glow + Icons)</title>
 
   <!-- Step 2: CSS กำหนดธีมสีขาวเรืองแสง, ไอคอน SVG, สัดส่วน 16:9 (1920x1080) -->
   <style>
@@ -147,7 +147,7 @@
     .ico-purple { color: #6d4aff; }
     .ico-yellow { color: #c79a00; }
 
-    /* ปุ่มนำเข้า CSV */
+    /* ปุ่มนำเข้า CSV font size */
     .upload {
       display: inline-flex;
       align-items: center;
@@ -155,7 +155,7 @@
       padding: 7px 14px !important;
       border-radius: 10px !important;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 15px;
       background: linear-gradient(135deg, #00e5d1, #19d88b) !important;
       border: none !important;
       color: #052e2a !important;
@@ -240,7 +240,8 @@
       align-items: center;
       gap: 7px;
       color: #0d3a44;
-      font-size: clamp(13px, 0.95vw, 15.5px);
+      font-size: clamp(14.5px, 1.08vw, 17.5px);
+      font-weight: 800;
     }
     /* ช่วงวันที่รายสัปดาห์ และตัวเลือกเดือนรายเดือน */
     .range-row {
@@ -277,7 +278,8 @@
 
     input, select, button {
       font: inherit;
-      font-size: 11.5px;
+      font-size: 13px;
+      font-weight: 700;
       border: 1px solid #bde3dc;
       background: #f6fcfb;
       color: var(--text);
@@ -299,7 +301,7 @@
     }
 
     .buttons { display: flex; gap: 4px; flex-wrap: nowrap; }
-    .buttons button { flex: 1; padding: 3px 6px; height: 26px; font-size: 11px; }
+    .buttons button { flex: 1; padding: 3px 6px; height: 26px; font-size: 12.5px; font-weight: 700; }
 
     /* Step 2.4: กล่อง KPI 5 สี + ไอคอนด้านซ้ายเหมือนรูปต้นแบบ */
     .stats {
@@ -335,11 +337,11 @@
     .stat:nth-child(3) { background: linear-gradient(135deg, #ffe6ee, #ffc6d8); border-color: #ff94b5; }
     .stat:nth-child(4) { background: linear-gradient(135deg, #f0eaff, #dcd0ff); border-color: #b7a2ff; }
     .stat:nth-child(5) { background: linear-gradient(135deg, #fff9dc, #fff0a8); border-color: #f3d55b; }
-    .stat .muted { color: #1f3c46; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stat .help { color: #35545e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .muted { color: #1f3c46; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .help { color: #35545e; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stat .value {
-      font-size: clamp(15px, 1.4vw, 23px);
-      font-weight: 800;
+      font-size: clamp(18px, 1.65vw, 27px);
+      font-weight: 900;
       margin: 1px 0;
       line-height: 1.08;
       color: #0b2c36;
@@ -407,8 +409,8 @@
     .hole strong { color: #009f96; font-size: clamp(17px, 1.5vw, 24px); line-height: 1.05; }
     .hole small { color: var(--muted); font-size: 10px; font-weight: 700; }
 
-    .legend { font-size: clamp(10.5px, 0.72vw, 12px); line-height: 1.55; color: var(--text); }
-    .legend b { font-size: clamp(12px, 0.85vw, 14px); }
+    .legend { font-size: clamp(12.5px, 0.9vw, 15px); font-weight: 700; line-height: 1.55; color: var(--text); }
+    .legend b { font-size: clamp(14px, 1.05vw, 17px); font-weight: 900; }
     .cyan { color: #009f96; }
     .lime { color: #5ea817; }
     .pink { color: #e14275; }
@@ -417,7 +419,7 @@
     /* Step 2.6: กราฟ Canvas แถวล่าง ขยายเต็มพื้นที่ */
     canvas { display: block; width: 100%; flex: 1 1 auto; min-height: 120px; height: 100%; }
     .chart-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px; flex: 0 0 auto; margin-bottom: 2px; }
-    .chart-title .buttons button { padding: 2px 7px; height: 22px; font-size: 10.5px; }
+    .chart-title .buttons button { padding: 2px 7px; height: 22px; font-size: 12px; font-weight: 700; }
     .key { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10.5px; font-weight: 700; margin: 2px 0 4px; flex: 0 0 auto; }
     .key span::before { content: '● '; }
 
@@ -450,7 +452,7 @@
       <div class="title-left">
         <div class="title-pill" aria-hidden="true"></div>
         <div>
-          <h1><span>ZONE</span> PERFORMANCE</h1>
+          <h1><span>ZONE 3</span> TEAM PERFORMANCE</h1>
           <div class="muted">ผลการปฏิบัติงานทีม โซน 3 | MA / Install | Daily • Weekly • Monthly | CSV Analytics</div>
         </div>
       </div>
@@ -661,7 +663,7 @@
       </section>
     </div>
 
-    <p class="footer help">วิธีใช้: บันทึกไฟล์นี้เป็น <b>codehtml_dashboard_v8.html</b> แล้วเปิดในเบราว์เซอร์ เลือก CSV UTF-8 ที่มี Date, Office, TeamType, WFS NAME, Team status, Success, Reject | ข้อมูลประมวลผลภายในเบราว์เซอร์ ไม่อัปโหลดไปเซิร์ฟเวอร์</p>
+    <p class="footer help">วิธีใช้: บันทึกไฟล์นี้เป็น <b>codehtml_dashboard_v9.html</b> แล้วเปิดในเบราว์เซอร์ เลือก CSV UTF-8 ที่มี Date, Office, TeamType, WFS NAME, Team status, Success, Reject | ข้อมูลประมวลผลภายในเบราว์เซอร์ ไม่อัปโหลดไปเซิร์ฟเวอร์</p>
   </main>
 
   <!-- Step 4: JavaScript (คงสูตรคำนวณและการอ่าน CSV เดิมจาก dashboard_v4_2.txt ครบ 100%) -->
@@ -910,8 +912,23 @@
         const x=a.x0+i*step;
         for(const [j,v] of [item.success,item.reject].entries()) {
           const height=v/max*a.chartH;
+          const bx=x+step*(j?.52:.17);
+          const bw=Math.max(2,step*.29);
+          const by=a.y0+a.chartH-height;
           ctx.fillStyle=j?'#ff6b98':'#00d2c6';
-          ctx.fillRect(x+step*(j?.52:.17),a.y0+a.chartH-height,Math.max(2,step*.29),height);
+          ctx.fillRect(bx,by,bw,height);
+          // Step B (V9.0): แสดงตัวเลขจำนวนภายในกราฟแท่ง ส่วนด้านบน (Success / Reject)
+          if(v>0){
+            ctx.save();
+            ctx.font='bold 11px Segoe UI, sans-serif';
+            ctx.textAlign='center';
+            ctx.textBaseline='top';
+            ctx.fillStyle = '#191970'; // เดิม '#ffffff' -> เปลี่ยนเป็นตัวอักษรน้ำเงินเข้มอมม่วงเล็กน้อย ดูมีมิติ Midnight Blue (น้ำเงินเที่ยงคืน)
+            const textY=height>=18 ? by+4 : by-13;
+            if(height<18) ctx.fillStyle=j?'#191970':'#006e67';
+            ctx.fillText(format(v),bx+bw/2,textY);
+            ctx.restore();
+          }
         }
         const px=x+step*.5,py=toY(item.average||0);
         if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
